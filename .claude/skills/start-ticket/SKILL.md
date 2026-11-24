@@ -21,7 +21,7 @@ description: Start work on a ticket: move it to DOING, create a fresh branch off
 
 - **Propriété identifiant** : `Ticket ID`
 - **Propriété statut** : `Agile Statut`, option cible `DOING`
-- **Base** : Backlog Général (⚡️ Sprint Board en est une vue), data source `b1dbb1ba-a9c3-4ab9-818b-b50d98f38815`. Utile seulement quand l'utilisateur donne un identifiant nu ; un lien Notion suffit à lui seul à ouvrir la page.
+- **Base** : la base inline du [Board Kokpit](https://app.notion.com/p/4574829f6b28839599ec017e4914be52), data source `75f4829f-6b28-837c-aab0-87ab92ab39f0`. Utile seulement quand l'utilisateur donne un identifiant nu ; un lien Notion suffit à lui seul à ouvrir la page.
 
 Si le board sur lequel on travaille n'a pas ces noms exacts, **prendre la propriété qui joue le même rôle** (celle qui porte l'avancement, et l'option qui signifie « en cours ») plutôt que d'échouer. Le signaler une fois, sans bloquer.
 
