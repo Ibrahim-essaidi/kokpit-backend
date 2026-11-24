@@ -7,7 +7,8 @@
     "build": "tsc && tsc-alias",
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "test": "vitest run"
   },
   "keywords": [],
   "author": "",
@@ -24,6 +25,7 @@
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
+    "better-auth": "^1.7.27",
     "cors": "^2.8.6",
     "express": "^5.3.0",
     "pg": "^8.23.1"
@@ -36,6 +38,8 @@
     "prisma": "7.10.1",
     "tsc-alias": "^1.9.10",
     "tsx": "^4.23.15",
-    "typescript": "6.0.3"
+    "typescript": "6.0.3",
+    "vite-tsconfig-paths": "^6.1.1",
+    "vitest": "^5.1.1"
   }
 }
