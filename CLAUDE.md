@@ -31,6 +31,7 @@ kokpit-backend/
 │   └── types/         # contrat de l'API partagé avec le front
 ├── testing/           # inventaires et scénarios de smoke par ticket
 ├── .env.example       # variables d'environnement attendues
+├── eslint.config.js   # config du linter (imports en @/)
 ├── package.json
 ├── pnpm-lock.yaml
 ├── prisma.config.ts   # config du CLI Prisma
