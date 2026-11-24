@@ -10,7 +10,9 @@ API Express et TypeScript du projet Kokpit, avec Prisma et PostgreSQL. Les règl
 kokpit-backend/
 ├── CLAUDE.md          # ce fichier
 ├── .claude/
+│   ├── settings.json  # config Claude Code du projet (hooks)
 │   ├── agents/        # agents du projet
+│   ├── hooks/         # scripts des hooks (lint.sh au Stop)
 │   ├── rules/         # règles de l'équipe
 │   └── skills/        # skills du projet
 ├── docs/
