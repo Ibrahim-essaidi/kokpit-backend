@@ -10,10 +10,13 @@ API Express et TypeScript du projet Kokpit, avec Prisma et PostgreSQL. Les règl
 kokpit-backend/
 ├── CLAUDE.md          # ce fichier
 ├── .claude/
+│   ├── agents/        # agents du projet
 │   ├── rules/         # règles de l'équipe
 │   └── skills/        # skills du projet
 ├── docs/
-│   └── TECH.md        # stack technique
+│   ├── TECH.md                    # stack technique
+│   ├── testing-strategy.md        # doctrine de test
+│   └── workflow-ticket-backend.md # workflow d'un ticket
 ├── prisma/
 │   └── schema.prisma  # schéma de la base (sans modèle pour l'instant)
 ├── src/
@@ -26,10 +29,12 @@ kokpit-backend/
 │   ├── services/      # logique métier
 │   ├── repositories/  # accès aux données (client Prisma)
 │   └── types/         # contrat de l'API partagé avec le front
+├── testing/           # inventaires et scénarios de smoke par ticket
 ├── .env.example       # variables d'environnement attendues
 ├── package.json
 ├── pnpm-lock.yaml
 ├── prisma.config.ts   # config du CLI Prisma
 ├── pnpm-workspace.yaml
-└── tsconfig.json
+├── tsconfig.json
+└── vitest.config.ts   # config des tests (alias @/)
 ```
