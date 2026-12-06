@@ -20,16 +20,17 @@ kokpit-backend/
 │   ├── testing-strategy.md        # doctrine de test
 │   └── workflow-ticket-backend.md # workflow d'un ticket
 ├── prisma/
-│   └── schema.prisma  # schéma de la base (sans modèle pour l'instant)
+│   ├── migrations/    # migrations SQL générées par Prisma
+│   └── schema.prisma  # schéma de la base (modèles de Better Auth)
 ├── src/
 │   ├── index.ts       # démarrage du serveur
 │   ├── app.ts         # assemblage de l'app Express
 │   ├── config/        # configuration (env, infos du package)
-│   ├── middlewares/   # CORS, 404, gestion d'erreur, ApiError
+│   ├── middlewares/   # CORS, 404, gestion d'erreur, ApiError, validateBody, requireSession
 │   ├── routes/        # déclaration des routes
 │   ├── controllers/   # handlers
 │   ├── services/      # logique métier
-│   ├── repositories/  # accès aux données (client Prisma)
+│   ├── repositories/  # accès aux données (clients Prisma et Better Auth)
 │   └── types/         # contrat de l'API partagé avec le front
 ├── testing/           # inventaires et scénarios de smoke par ticket
 ├── .env.example       # variables d'environnement attendues

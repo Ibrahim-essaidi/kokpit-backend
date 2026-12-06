@@ -1,7 +1,42 @@
+import { BASE_ERROR_CODES } from 'better-auth'
+import { isAPIError } from 'better-auth/api'
+
+import { Prisma } from '@/generated/prisma/client.js'
 import type { ApiError } from '@/types/apiContract.js'
 
-// Stub posé par unit-test-writer (KOM-06) : aucune logique, à implémenter.
+const EMAIL_ALREADY_EXISTS: ApiError = {
+  code: 'EMAIL_ALREADY_EXISTS',
+  message: 'Un compte avec cet email existe déjà',
+}
 
-export function toAuthApiError(_error: unknown): ApiError {
-  return { message: '' } as ApiError
+// Même message pour un email inconnu et un mot de passe faux : la connexion ne révèle rien (RM13).
+const INVALID_CREDENTIALS: ApiError = {
+  code: 'INVALID_CREDENTIALS',
+  message: 'Email ou mot de passe incorrect',
+}
+
+const INTERNAL_ERROR: ApiError = {
+  code: 'INTERNAL_ERROR',
+  message: 'Une erreur est survenue, réessaie dans un instant',
+}
+
+const PRISMA_UNIQUE_CONSTRAINT_VIOLATION = 'P2002'
+
+function betterAuthErrorCode(error: unknown): unknown {
+  return isAPIError(error) ? (error.body as { code?: unknown } | undefined)?.code : undefined
+}
+
+export function toAuthApiError(error: unknown): ApiError {
+  const betterAuthCode = betterAuthErrorCode(error)
+
+  if (betterAuthCode === BASE_ERROR_CODES.USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL.code) return { ...EMAIL_ALREADY_EXISTS }
+  if (
+    error instanceof Prisma.PrismaClientKnownRequestError &&
+    error.code === PRISMA_UNIQUE_CONSTRAINT_VIOLATION
+  ) {
+    return { ...EMAIL_ALREADY_EXISTS }
+  }
+  if (betterAuthCode === BASE_ERROR_CODES.INVALID_EMAIL_OR_PASSWORD.code) return { ...INVALID_CREDENTIALS }
+
+  return { ...INTERNAL_ERROR }
 }
