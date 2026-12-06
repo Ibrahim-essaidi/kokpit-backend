@@ -57,7 +57,7 @@ Le contrat (`src/types/apiContract.ts`) fixe le `code` et la forme `{ code, mess
 - Étape 1 : `200`. En-têtes `Access-Control-Allow-Origin: http://localhost:5173` et `Access-Control-Allow-Credentials: true`. Un `Set-Cookie` de session Better Auth (`better-auth.session_token=…`) avec `SameSite=Lax`.
 - Étape 2 : `200`, corps avec `user.name` = `"Marc"` et `user.email` = `"smoke-$RUN@x.com"` (forme `SessionUser` du contrat : `id`, `name`, `email`). Pas `null`.
 
-- [ ] RM8 exécuté et conforme
+- [x] RM8 exécuté et conforme
 
 ---
 
@@ -88,7 +88,7 @@ Le contrat (`src/types/apiContract.ts`) fixe le `code` et la forme `{ code, mess
 - Étape 1 : `200`, mêmes en-têtes CORS que RM8, un `Set-Cookie` de session en `SameSite=Lax`.
 - Étape 2 : `200`, `user.email` = `"smoke-$RUN@x.com"`, `user.name` = `"Marc"`.
 
-- [ ] RM12 exécuté et conforme
+- [x] RM12 exécuté et conforme
 
 ---
 
@@ -117,7 +117,7 @@ Le contrat (`src/types/apiContract.ts`) fixe le `code` et la forme `{ code, mess
 - Étape 1 : `200`, un `Set-Cookie` qui vide le cookie de session (valeur vide ou `Max-Age=0`).
 - Étape 2 : `200`, corps `null` (le `Session` du contrat vaut `null` quand personne n'est connecté).
 
-- [ ] RM5 exécuté et conforme
+- [x] RM5 exécuté et conforme
 
 ### Paquet 2 : Valeurs refusées
 
@@ -164,7 +164,7 @@ Le contrat (`src/types/apiContract.ts`) fixe le `code` et la forme `{ code, mess
 - Étape 2 : un 4xx (jamais 5xx), corps exactement de la forme `{ "code": "EMAIL_ALREADY_EXISTS", "message": "Un compte avec cet email existe déjà" }`, sans champ brut de Better Auth (pas de `USER_ALREADY_EXISTS…` visible).
 - Étape 3 : `1`.
 
-- [ ] RM9 exécuté et conforme
+- [x] RM9 exécuté et conforme
 
 ---
 
@@ -201,7 +201,7 @@ Le contrat (`src/types/apiContract.ts`) fixe le `code` et la forme `{ code, mess
 - Étape 2 : un 4xx (jamais 5xx), `{ "code": "EMAIL_ALREADY_EXISTS", "message": "Un compte avec cet email existe déjà" }`.
 - Étape 3 : une seule ligne, `marc-<RUN>@x.com` en minuscules et sans espaces.
 
-- [ ] RM21 exécuté et conforme
+- [x] RM21 exécuté et conforme
 
 ### Paquet 4 : Gestion des erreurs et pannes
 
@@ -240,7 +240,7 @@ Le contrat (`src/types/apiContract.ts`) fixe le `code` et la forme `{ code, mess
 
 - Les 2 réponses : même statut 4xx (jamais 5xx), corps `{ "code": "INVALID_CREDENTIALS", "message": "…" }` avec un message en français **identique** dans les 2 cas, aucun `Set-Cookie` de session, aucun champ brut de Better Auth.
 
-- [ ] RM13 exécuté et conforme
+- [x] RM13 exécuté et conforme
 
 ---
 
@@ -270,4 +270,4 @@ Si le serveur refuse de démarrer sans base, le scénario ne peut pas s'exécute
 
 - Étape 1 : un `500`, corps exactement de la forme `{ "code": "INTERNAL_ERROR", "message": "…" }`, message en français, et rien d'autre : pas de stack, pas de texte Prisma (`PrismaClientInitializationError`, `Can't reach database server`…), pas de corps Better Auth en anglais. Le code n'est pas `INVALID_CREDENTIALS` (la panne ne doit pas se faire passer pour une erreur d'identifiants). Si la réponse n'arrive pas en quelques secondes, c'est que le timeout n'est pas ré-emballé : à noter comme échec.
 
-- [ ] RM18, RM19 exécuté et conforme
+- [x] RM18, RM19 exécuté et conforme
