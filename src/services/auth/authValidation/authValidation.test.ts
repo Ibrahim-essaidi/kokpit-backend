@@ -3,7 +3,9 @@ import { describe, expect, it, test } from 'vitest'
 import {
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
+  validateSignInBody,
   validateSignUpBody,
+  validateUpdateUserBody,
 } from '@/services/auth/authValidation/authValidation.js'
 
 const validSignUpBody = {
@@ -199,5 +201,67 @@ describe("Paquet 3 : Unicité de l'email", () => {
 
       expect(signUpValidation).toMatchObject({ success: false, error: { code: 'VALIDATION_ERROR' } })
     })
+  })
+})
+
+describe('Signin : normalisation et refus avant Better Auth', () => {
+  const validSignInBody = { email: 'marc@x.com', password: 'motdepasse' }
+
+  it("normalise ' MARC@x.com ' comme au signup", () => {
+    const bodyWithUnnormalizedEmail = { ...validSignInBody, email: ' MARC@x.com ' }
+
+    const signInValidation = validateSignInBody(bodyWithUnnormalizedEmail)
+
+    expect(signInValidation).toEqual({ success: true, data: validSignInBody })
+  })
+
+  it('refuse un email mal formé en VALIDATION_ERROR', () => {
+    const bodyWithMalformedEmail = { ...validSignInBody, email: 'marc' }
+
+    const signInValidation = validateSignInBody(bodyWithMalformedEmail)
+
+    expect(signInValidation).toMatchObject({ success: false, error: { code: 'VALIDATION_ERROR' } })
+  })
+
+  it('laisse passer un mot de passe court, qui ressortira en INVALID_CREDENTIALS (RM13)', () => {
+    const bodyWithShortPassword = { ...validSignInBody, password: 'court' }
+
+    const signInValidation = validateSignInBody(bodyWithShortPassword)
+
+    expect(signInValidation).toEqual({ success: true, data: bodyWithShortPassword })
+  })
+
+  it('refuse un mot de passe vide en VALIDATION_ERROR', () => {
+    const bodyWithEmptyPassword = { ...validSignInBody, password: '' }
+
+    const signInValidation = validateSignInBody(bodyWithEmptyPassword)
+
+    expect(signInValidation).toMatchObject({ success: false, error: { code: 'VALIDATION_ERROR' } })
+  })
+})
+
+describe("Mise à jour de l'utilisateur : même règle de prénom qu'au signup (RM20)", () => {
+  it("refuse un prénom d'espaces seulement en VALIDATION_ERROR", () => {
+    const bodyWithBlankName = { name: '   ' }
+
+    const updateUserValidation = validateUpdateUserBody(bodyWithBlankName)
+
+    expect(updateUserValidation).toMatchObject({ success: false, error: { code: 'VALIDATION_ERROR' } })
+  })
+
+  it('retire les espaces autour du prénom et garde les autres champs', () => {
+    const bodyWithPaddedName = { name: '  Marc  ', image: 'https://x.com/marc.png' }
+
+    const updateUserValidation = validateUpdateUserBody(bodyWithPaddedName)
+
+    expect(updateUserValidation).toEqual({ success: true, data: { name: 'Marc', image: 'https://x.com/marc.png' } })
+  })
+
+  it('accepte une mise à jour sans prénom', () => {
+    const bodyWithoutName = { image: 'https://x.com/marc.png' }
+
+    const updateUserValidation = validateUpdateUserBody(bodyWithoutName)
+
+    expect(updateUserValidation).toEqual({ success: true, data: bodyWithoutName })
   })
 })

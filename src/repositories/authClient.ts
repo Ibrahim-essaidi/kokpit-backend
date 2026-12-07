@@ -1,12 +1,15 @@
+import type { IncomingHttpHeaders } from 'node:http'
+
 import { betterAuth } from 'better-auth'
 import { prismaAdapter } from 'better-auth/adapters/prisma'
 import { fromNodeHeaders } from 'better-auth/node'
 
+import { allowedOrigins } from '@/config/allowedOrigins.js'
 import { env } from '@/config/env.js'
-import type { ReadSession } from '@/middlewares/requireSession/requireSession.js'
-import { allowedOrigins } from '@/middlewares/cors.js'
 import { prisma } from '@/repositories/prismaClient.js'
+import type { ReadSession } from '@/services/auth/authSession.js'
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '@/services/auth/authValidation/authValidation.js'
+import type { Session } from '@/types/apiContract.js'
 
 export const auth = betterAuth({
   secret: env.betterAuthSecret,
@@ -23,11 +26,20 @@ export const auth = betterAuth({
   onAPIError: { throw: true },
 })
 
-export const readSession: ReadSession = async (headers) => {
-  const betterAuthSession = await auth.api.getSession({ headers: fromNodeHeaders(headers) })
+// Le token et les champs internes de Better Auth ne sortent pas : seul SessionUser est exposé.
+export async function readSessionWithCookies(
+  headers: IncomingHttpHeaders,
+): Promise<{ session: Session; setCookies: string[] }> {
+  const { headers: responseHeaders, response } = await auth.api.getSession({
+    headers: fromNodeHeaders(headers),
+    returnHeaders: true,
+  })
+  const setCookies = responseHeaders.getSetCookie()
 
-  if (betterAuthSession === null) return null
+  if (response === null) return { session: null, setCookies }
 
-  const { id, name, email } = betterAuthSession.user
-  return { user: { id, name, email } }
+  const { id, name, email } = response.user
+  return { session: { user: { id, name, email } }, setCookies }
 }
+
+export const readSession: ReadSession = async (headers) => (await readSessionWithCookies(headers)).session

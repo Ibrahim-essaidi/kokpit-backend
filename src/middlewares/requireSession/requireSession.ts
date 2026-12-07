@@ -1,11 +1,9 @@
-import type { IncomingHttpHeaders } from 'node:http'
-
 import type { NextFunction, Request, Response } from 'express'
 
 import { ApiError } from '@/middlewares/apiError.js'
-import type { Session } from '@/types/apiContract.js'
+import type { ReadSession } from '@/services/auth/authSession.js'
 
-export type ReadSession = (headers: IncomingHttpHeaders) => Promise<Session>
+export type { ReadSession }
 
 export function requireSession(readSession: ReadSession) {
   return async (req: Request, _res: Response, next: NextFunction) => {

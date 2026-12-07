@@ -3,17 +3,20 @@ import { APIError } from 'better-auth/api'
 import { fromNodeHeaders } from 'better-auth/node'
 
 import { ApiError } from '@/middlewares/apiError.js'
-import { auth } from '@/repositories/authClient.js'
+import { auth, readSessionWithCookies } from '@/repositories/authClient.js'
 import { toAuthApiError } from '@/services/auth/authErrors/authErrors.js'
 import type { ApiError as ApiErrorBody } from '@/types/apiContract.js'
 
 const STATUS_BY_CODE: Partial<Record<ApiErrorBody['code'], number>> = {
+  VALIDATION_ERROR: 400,
   EMAIL_ALREADY_EXISTS: 409,
   INVALID_CREDENTIALS: 401,
 }
 
 function toHttpError(error: unknown): ApiError {
   const { code, message } = toAuthApiError(error)
+  // La panne arrive à errorHandler déjà emballée en ApiError, qui ne la logge donc pas : on le fait ici.
+  if (code === 'INTERNAL_ERROR') console.error(error)
   return new ApiError(STATUS_BY_CODE[code] ?? 500, code, message)
 }
 
@@ -55,4 +58,17 @@ export async function authHandler(req: Request, res: Response, next: NextFunctio
   const cookies = response.headers.getSetCookie()
   if (cookies.length > 0) res.setHeader('set-cookie', cookies)
   res.status(response.status).send(Buffer.from(await response.arrayBuffer()))
+}
+
+export async function getSession(req: Request, res: Response, next: NextFunction) {
+  let sessionWithCookies: Awaited<ReturnType<typeof readSessionWithCookies>>
+  try {
+    sessionWithCookies = await readSessionWithCookies(req.headers)
+  } catch (error) {
+    next(toHttpError(error))
+    return
+  }
+
+  if (sessionWithCookies.setCookies.length > 0) res.setHeader('set-cookie', sessionWithCookies.setCookies)
+  res.status(200).json(sessionWithCookies.session)
 }

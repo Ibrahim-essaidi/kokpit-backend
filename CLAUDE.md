@@ -25,7 +25,7 @@ kokpit-backend/
 ├── src/
 │   ├── index.ts       # démarrage du serveur
 │   ├── app.ts         # assemblage de l'app Express
-│   ├── config/        # configuration (env, infos du package)
+│   ├── config/        # configuration (env, infos du package, origines autorisées)
 │   ├── middlewares/   # CORS, 404, gestion d'erreur, ApiError, validateBody, requireSession
 │   ├── routes/        # déclaration des routes
 │   ├── controllers/   # handlers

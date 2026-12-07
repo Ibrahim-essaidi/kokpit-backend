@@ -128,6 +128,15 @@ describe('Paquet 4 : Gestion des erreurs et pannes', () => {
       expect(timeoutError).toEqual(databaseDownError)
     })
 
+    test.each([
+      ['un 403 (origine refusée)', APIError.from('FORBIDDEN', BASE_ERROR_CODES.INVALID_ORIGIN)],
+      ['un 400 (email invalide)', APIError.from('BAD_REQUEST', BASE_ERROR_CODES.INVALID_EMAIL)],
+    ])('convertit %s de Better Auth en VALIDATION_ERROR, pas en INTERNAL_ERROR', (_label, refusedRequest) => {
+      const expectedRequestRefused = { code: 'VALIDATION_ERROR', message: 'La requête a été refusée' }
+
+      expect(toAuthApiError(refusedRequest)).toEqual(expectedRequestRefused)
+    })
+
     it("rend un message de panne distinct de celui d'une erreur métier", () => {
       const invalidCredentialsError = toAuthApiError(invalidCredentialsOnSignIn)
 

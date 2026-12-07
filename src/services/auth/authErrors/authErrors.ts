@@ -15,6 +15,11 @@ const INVALID_CREDENTIALS: ApiError = {
   message: 'Email ou mot de passe incorrect',
 }
 
+const REQUEST_REFUSED: ApiError = {
+  code: 'VALIDATION_ERROR',
+  message: 'La requête a été refusée',
+}
+
 const INTERNAL_ERROR: ApiError = {
   code: 'INTERNAL_ERROR',
   message: 'Une erreur est survenue, réessaie dans un instant',
@@ -37,6 +42,8 @@ export function toAuthApiError(error: unknown): ApiError {
     return { ...EMAIL_ALREADY_EXISTS }
   }
   if (betterAuthCode === BASE_ERROR_CODES.INVALID_EMAIL_OR_PASSWORD.code) return { ...INVALID_CREDENTIALS }
+  // Un 4xx non reconnu est une requête refusée, pas une panne : il ne doit pas passer pour un 500.
+  if (isAPIError(error) && error.statusCode >= 400 && error.statusCode < 500) return { ...REQUEST_REFUSED }
 
   return { ...INTERNAL_ERROR }
 }
